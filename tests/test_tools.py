@@ -356,11 +356,20 @@ async def test_34_torrents_reannounce(server, recorder):
 
 
 async def test_35_torrents_add_urls(server, recorder):
-    await call(server, "qbittorrent_torrents_add", urls="magnet:?xt=urn:btih:abc", paused=True)
+    await call(
+        server,
+        "qbittorrent_torrents_add",
+        urls="magnet:?xt=urn:btih:abc",
+        skip_checking=True,
+        paused=True,
+    )
     assert recorder.method == "POST"
     assert recorder.path == "/api/v2/torrents/add"
     assert recorder.form["urls"] == ["magnet:?xt=urn:btih:abc"]
+    assert recorder.form["skip_checking"] == ["true"]
+    assert recorder.form["seedMode"] == ["true"]
     assert recorder.form["paused"] == ["true"]
+    assert recorder.form["stopped"] == ["true"]
     assert "savepath" not in recorder.form
 
 
