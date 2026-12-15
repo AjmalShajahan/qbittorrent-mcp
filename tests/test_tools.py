@@ -847,6 +847,25 @@ async def test_login_failure_is_surfaced(recorder, monkeypatch):
     await client.aclose()
 
 
+async def test_login_accepts_qbt_sid_port_cookie(recorder, monkeypatch):
+    transport = httpx.MockTransport(recorder.handler)
+    client = qbittorrent_mcp.build_client("http://qbit.example.com", username="admin", password="secret", transport=transport)
+    monkeypatch.setattr(qbittorrent_mcp, "_client", client)
+    monkeypatch.setattr(qbittorrent_mcp, "_base_url", "http://qbit.example.com")
+    monkeypatch.setattr(qbittorrent_mcp, "_api_key", None)
+    monkeypatch.setattr(qbittorrent_mcp, "_username", "admin")
+    monkeypatch.setattr(qbittorrent_mcp, "_password", "secret")
+    monkeypatch.setattr(qbittorrent_mcp, "_logged_in", False)
+
+    recorder.response = httpx.Response(
+        204,
+        headers={"set-cookie": "QBT_SID_7777=abc123; HttpOnly; SameSite=Lax; path=/"},
+    )
+    await call(qbittorrent_mcp.mcp, "qbittorrent_app_version")
+    assert qbittorrent_mcp._logged_in is True
+    await client.aclose()
+
+
 async def test_expired_session_retries_with_relogin(recorder, monkeypatch):
     transport = httpx.MockTransport(recorder.handler)
     client = qbittorrent_mcp.build_client("http://qbit.example.com", username="admin", password="secret", transport=transport)

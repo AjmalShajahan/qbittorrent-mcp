@@ -81,7 +81,7 @@ async def _login() -> None:
         )
     if r.status_code >= 400:
         raise ToolError(f"qBittorrent login failed: HTTP {r.status_code}")
-    if "SID" not in _client.cookies:
+    if not any(name == "SID" or name.startswith("QBT_SID_") for name in _client.cookies):
         raise ToolError("qBittorrent login failed: invalid username or password")
     _logged_in = True
 
